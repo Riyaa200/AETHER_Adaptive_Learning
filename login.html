@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHER – Access Portal</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Segoe+UI:wght@400;600&display=swap');
+
+    :root {
+        --primary: #3b82f6;
+        --accent: #06b6d4;
+        --glass: rgba(15, 23, 42, 0.6);
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: 'Segoe UI', sans-serif;
+        background: #020617;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    /* 🌌 ANIMATED BACKGROUND */
+    .bg-animation {
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 50% 50%, #1e3a8a, transparent 60%),
+                    radial-gradient(circle at 20% 80%, #0f172a, transparent 50%);
+        animation: drift 20s infinite alternate;
+        z-index: -1;
+        opacity: 0.6;
+    }
+
+    @keyframes drift {
+        0% { transform: translate(-10%, -10%); }
+        100% { transform: translate(10%, 10%); }
+    }
+
+    /* PARTICLES (Stars) */
+    .stars {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-image: 
+            radial-gradient(white 1px, transparent 1px),
+            radial-gradient(white 1px, transparent 1px);
+        background-size: 50px 50px;
+        background-position: 0 0, 25px 25px;
+        opacity: 0.2;
+        z-index: -1;
+    }
+
+    /* 🔮 GLASS CARD */
+    .card {
+        width: 400px;
+        padding: 40px;
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* GLOWING BORDER EFFECT */
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 32px;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+        background: linear-gradient(to right, #fff, #93c5fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    }
+
+    p.subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    /* INPUT FIELDS */
+    .input-group {
+        position: relative;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 5px;
+        margin-left: 5px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        transition: 0.3s;
+        box-sizing: border-box; /* Fixes padding width issue */
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        background: rgba(15, 23, 42, 1);
+    }
+
+    /* BUTTONS */
+    .btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--primary), #2563eb);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.6);
+    }
+
+    /* TOGGLE LINK */
+    .toggle {
+        margin-top: 20px;
+        font-size: 14px;
+        color: #94a3b8;
+    }
+
+    .toggle span {
+        color: var(--accent);
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+    .toggle span:hover {
+        text-shadow: 0 0 10px var(--accent);
+    }
+
+    /* HIDDEN FORMS */
+    form { display: none; animation: fade 0.5s ease; }
+    form.active { display: block; }
+
+    @keyframes fade {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+
+    <div class="bg-animation"></div>
+    <div class="stars"></div>
+
+    <div class="card">
+        <h1>AETHER</h1>
+        <p class="subtitle">AI-Powered Learning Intelligence</p>
+
+        <form id="loginForm" class="active" method="POST" action="/login">
+            <div class="input-group">
+                <label>IDENTITY</label>
+                <input type="text" name="username" placeholder="Username" required autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label>ACCESS CODE</label>
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+
+            <button type="submit" class="btn">Initialize Session</button>
+
+            <div class="toggle">
+                New User? <span onclick="toggleForm('register')">Create Access</span>
+            </div>
+        </form>
+
+        <form id="registerForm" method="POST" action="/register">
+            <div class="input-group">
+                <label>NEW IDENTITY</label>
+                <input type="text" name="username" placeholder="Choose Username" required autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label>SET ACCESS CODE</label>
+                <input type="password" name="password" placeholder="Choose Password" required>
+            </div>
+
+            <button type="submit" class="btn" style="background: linear-gradient(135deg, #059669, #10b981);">Register ID</button>
+
+            <div class="toggle">
+                Existing User? <span onclick="toggleForm('login')">Return to Login</span>
+            </div>
+        </form>
+
+    </div>
+
+    <script>
+        function toggleForm(target) {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById(target + 'Form').classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

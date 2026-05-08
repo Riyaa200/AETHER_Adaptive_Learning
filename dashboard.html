@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHER – Dashboard</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap');
+    
+    :root {
+        --bg-dark: #0f172a;
+        --card-bg: #1e293b;
+        --accent: #3b82f6;
+        --text: #e2e8f0;
+        --success: #10b981;
+        --warning: #d97706;
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg-dark);
+        color: var(--text);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* NAVIGATION BAR */
+    .navbar {
+        background: #020617;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #334155;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .nav-brand { 
+        font-size: 24px; 
+        font-weight: bold; 
+        color: white; 
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        -webkit-background-clip: text;
+        background-clip: text; /* Fixed compatibility warning */
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .nav-links span { color: #cbd5e1; margin-right: 20px; font-size: 14px; }
+    .nav-links a { 
+        color: #94a3b8; 
+        text-decoration: none; 
+        font-weight: 500;
+        transition: 0.3s; 
+        border: 1px solid #334155;
+        padding: 8px 16px;
+        border-radius: 6px;
+    }
+    .nav-links a:hover { 
+        color: white; 
+        border-color: #ef4444; 
+        background: rgba(239, 68, 68, 0.1); 
+    }
+
+    /* MAIN CONTAINER */
+    .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+    h1 { margin-bottom: 10px; font-weight: 600; font-size: 28px; }
+    p.subtitle { color: #94a3b8; margin-bottom: 40px; font-size: 16px; }
+
+    /* VIDEO COURSE GRID */
+    .grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+        gap: 25px; 
+    }
+
+    .card {
+        background: var(--card-bg);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .card:hover { 
+        transform: translateY(-5px); 
+        box-shadow: 0 15px 30px rgba(0,0,0,0.4); 
+        border-color: var(--accent); 
+    }
+
+    .card-thumb { 
+        height: 160px; 
+        background: #0f172a; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        color: #475569; 
+        font-size: 40px;
+        position: relative;
+    }
+    
+    .play-icon {
+        width: 50px; height: 50px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        transition: 0.3s;
+    }
+    .card:hover .play-icon { background: var(--accent); color: white; transform: scale(1.1); }
+
+    .card-body { padding: 20px; }
+    .card-title { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: white; }
+    
+    .progress-bar { 
+        height: 6px; 
+        background: #334155; 
+        border-radius: 3px; 
+        margin-top: 15px; 
+        overflow: hidden; 
+    }
+    
+    /* Removed inline style logic from here to fix validation error */
+    .progress-fill { 
+        height: 100%; 
+        background: var(--success); 
+        width: 0%; /* Default 0, JS will update it */
+        transition: width 1s ease-in-out; 
+    }
+    
+    .status-badge {
+        position: absolute; top: 15px; right: 15px;
+        padding: 4px 12px; border-radius: 20px;
+        font-size: 11px; font-weight: bold; color: white; 
+        backdrop-filter: blur(4px); box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    
+    /* CSS Classes for logic instead of inline styles */
+    .status-completed { background: rgba(16, 185, 129, 0.9); }
+    .status-inprogress { background: rgba(217, 119, 6, 0.9); }
+
+    /* SCORES TABLE SECTION */
+    .scores-section { margin-top: 60px; margin-bottom: 60px; }
+    
+    table { 
+        width: 100%; 
+        border-collapse: separate; 
+        border-spacing: 0; 
+        margin-top: 20px; 
+        background: var(--card-bg); 
+        border-radius: 12px; 
+        overflow: hidden; 
+        border: 1px solid #334155;
+    }
+    
+    th, td { padding: 18px; text-align: left; border-bottom: 1px solid #334155; }
+    th { background: #020617; color: #94a3b8; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+    
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .score-high { color: #4ade80; font-weight: bold; }
+    .score-low { color: #f87171; font-weight: bold; }
+
+</style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">AETHER</div>
+        <div class="nav-links">
+            <span>Welcome, {{ username }}</span>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Your Learning Path</h1>
+        <p class="subtitle">{{ insight }}</p>
+
+        <div class="grid">
+            {% for video in videos %}
+            <div class="card" onclick="location.href='/play/{{ video.filename }}'">
+                
+                <div class="status-badge {% if video.status == 'Completed' %}status-completed{% else %}status-inprogress{% endif %}">
+                    {{ video.status }}
+                </div>
+                
+                <div class="card-thumb">
+                    <div class="play-icon">▶</div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="card-title">{{ video.title }}</div>
+                    <div style="font-size: 13px; color: #94a3b8; display:flex; justify-content:space-between;">
+                        <span>Progress</span>
+                        <span>{{ video.progress }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="{{ video.progress }}"></div>
+                    </div>
+                    
+                    <!-- Adaptive Score Display -->
+                    <div class="adaptive-score-container" data-video="{{ video.filename }}" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #334155;">
+                        {% if video.adaptive_score %}
+                        <div class="adaptive-score-display" style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 12px; color: #94a3b8;">Adaptive Score:</span>
+                            <span class="adaptive-score-value" style="font-size: 14px; font-weight: 600; color: #3b82f6;">{{ video.adaptive_score.score_formatted }}/100</span>
+                            <span class="engagement-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: {% if video.adaptive_score.engagement_level == 'High' %}#10b981{% elif video.adaptive_score.engagement_level == 'Average' %}#3b82f6{% elif video.adaptive_score.engagement_level == 'Need Improvement' %}#f59e0b{% else %}#ef4444{% endif %}; color: white;">
+                                {{ video.adaptive_score.engagement_level }}
+                            </span>
+                            <span class="score-tooltip" style="cursor: help; color: #64748b; font-size: 12px;" title="{{ video.adaptive_score.explanation or 'No explanation available' }}">ℹ️</span>
+                        </div>
+                        {% else %}
+                        <div class="adaptive-score-placeholder" style="font-size: 12px; color: #64748b; font-style: italic;">
+                            Adaptive score will appear after completion.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="scores-section">
+            <h2>Recent Assessment History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Video Lesson</th>
+                        <th>Date & Time</th>
+                        <th>Score</th>
+                        <th>Total Questions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in scores %}
+                    <tr>
+                        <td>{{ s.video_name }}</td>
+                        <td>{{ s.timestamp }}</td>
+                        <td class="{% if s.score > 7 %}score-high{% else %}score-low{% endif %}">
+                            {{ s.score }}
+                        </td>
+                        <td>{{ s.total }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:#64748b; padding: 30px;">
+                            No quizzes attempted yet. Start watching a video!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const bars = document.querySelectorAll('.progress-fill');
+        bars.forEach(bar => {
+            const width = bar.getAttribute('data-width');
+            // Adding a small delay makes the animation look nice on load
+            setTimeout(() => {
+                bar.style.width = width + '%';
+            }, 100);
+        });
+        
+        // Check for score updates from session storage
+        checkForScoreUpdates();
+        
+        // Listen for score update messages from other windows/tabs
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'adaptive_score_updated') {
+                const updateData = JSON.parse(e.newValue);
+                updateVideoScore(updateData.videoName, updateData.score, updateData.engagementLevel, updateData.explanation);
+            }
+        });
+        
+        // Listen for score updates from the same window
+        window.addEventListener('adaptiveScoreUpdated', function(e) {
+            updateVideoScore(e.detail.videoName, e.detail.score, e.detail.engagementLevel, e.detail.explanation);
+        });
+    });
+    
+    function checkForScoreUpdates() {
+        const updateData = sessionStorage.getItem('adaptive_score_updated');
+        if (updateData) {
+            const data = JSON.parse(updateData);
+            updateVideoScore(data.videoName, data.score, data.engagementLevel, data.explanation);
+            sessionStorage.removeItem('adaptive_score_updated');
+        }
+    }
+    
+    function updateVideoScore(videoName, score, engagementLevel, explanation) {
+        const container = document.querySelector(`.adaptive-score-container[data-video="${videoName}"]`);
+        if (!container) return;
+        
+        // Remove placeholder if exists
+        const placeholder = container.querySelector('.adaptive-score-placeholder');
+        if (placeholder) {
+            placeholder.remove();
+        }
+        
+        // Create or update score display
+        let scoreDisplay = container.querySelector('.adaptive-score-display');
+        if (!scoreDisplay) {
+            scoreDisplay = document.createElement('div');
+            scoreDisplay.className = 'adaptive-score-display';
+            scoreDisplay.style.cssText = 'display: flex; align-items: center; gap: 10px;';
+            container.appendChild(scoreDisplay);
+        }
+        
+        // Determine badge color based on performance label
+        let badgeColor = '#ef4444'; // Watch it again (default)
+        if (engagementLevel === 'High') badgeColor = '#10b981';
+        else if (engagementLevel === 'Average') badgeColor = '#3b82f6';
+        else if (engagementLevel === 'Need Improvement') badgeColor = '#f59e0b';
+        // else Watch it again - already set to red
+        
+        scoreDisplay.innerHTML = `
+            <span style="font-size: 12px; color: #94a3b8;">Adaptive Score:</span>
+            <span class="adaptive-score-value" style="font-size: 14px; font-weight: 600; color: #3b82f6;">${score.toFixed(1)}/100</span>
+            <span class="engagement-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: ${badgeColor}; color: white;">
+                ${engagementLevel}
+            </span>
+            <span class="score-tooltip" style="cursor: help; color: #64748b; font-size: 12px;" title="${explanation || ''}">ℹ️</span>
+        `;
+    }
+</script>
+
+</body>
+</html>

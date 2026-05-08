@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHER – Learning Module</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    :root {
+        --bg-dark: #0f172a;
+        --card-bg: #1e293b;
+        --accent: #3b82f6;
+        --purple: #8b5cf6;
+        --text: #e2e8f0;
+    }
+    
+    body {
+        margin: 0;
+        background: var(--bg-dark);
+        color: var(--text);
+        font-family: 'Segoe UI', sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    header {
+        background: #020617;
+        padding: 0 25px;
+        height: 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #334155;
+        flex-shrink: 0;
+    }
+    header a { color: #94a3b8; text-decoration: none; font-size: 14px; font-weight: 500; }
+    header a:hover { color: white; }
+
+    .container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        height: calc(100vh - 60px);
+        overflow: hidden;
+    }
+
+    .main-content {
+        padding: 30px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        background: #0f172a;
+        border-right: 1px solid #334155;
+    }
+
+    video {
+        width: 100%;
+        max-height: 70vh; 
+        background: black;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .sidebar {
+        background: #020617;
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        overflow-y: auto;
+    }
+
+    .camera-box {
+        width: 100%;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid #334155;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .camera-box img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 4/3; 
+        object-fit: cover;
+    }
+
+    .box-style {
+        background: var(--card-bg);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    .hidden { display: none !important; }
+    
+    .action-btn {
+        background: var(--accent); color: white; border: none;
+        padding: 12px 20px; border-radius: 8px; cursor: pointer;
+        font-weight: bold; font-size: 14px;
+        transition: 0.2s; letter-spacing: 0.5px;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .action-btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.7; }
+    .action-btn:hover:not(:disabled) { filter: brightness(1.1); }
+
+    .transcript-box {
+        flex: 1;
+        background: var(--card-bg);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+        overflow-y: auto;
+        font-size: 14px;
+        min-height: 250px;
+    }
+    .t-item { padding: 8px; border-radius: 6px; cursor: pointer; margin-bottom: 6px; color: #cbd5e1; line-height: 1.5; transition: background 0.2s; }
+    .t-item:hover { background: #334155; color: white; }
+    .t-time { color: #3b82f6; font-weight: bold; margin-right: 8px; font-size: 13px; }
+
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: 400px;
+    }
+    .chat-msgs {
+        flex: 1;
+        overflow-y: auto;
+        background: #0f172a;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid #334155;
+        font-size: 15px;
+    }
+    .chat-input { display: flex; gap: 10px; }
+    .chat-input input {
+        flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155;
+        background: #1e293b; color: white; outline: none; font-size: 14px;
+    }
+    .chat-input input:focus { border-color: var(--accent); }
+
+    /* MODAL STYLES */
+    .modal-overlay {
+        position: fixed; top:0; left:0; width:100%; height:100%;
+        background: rgba(0,0,0,0.85); z-index: 1000;
+        display: flex; justify-content: center; align-items: center;
+        backdrop-filter: blur(8px);
+    }
+    /* UPDATED: Wider Modal */
+    .modal-card {
+        background: #1e293b; width: 800px; /* INCREASED WIDTH */
+        padding: 35px;
+        border-radius: 16px; border: 1px solid #3b82f6;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        text-align: center;
+        animation: popUp 0.3s ease-out;
+        max-width: 90vw;
+    }
+    @keyframes popUp { from {transform: scale(0.8); opacity:0;} to {transform: scale(1); opacity:1;} }
+    
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 25px 0; }
+    .stat-item { background: #0f172a; padding: 15px; border-radius: 8px; border: 1px solid #334155; }
+    .stat-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-val { font-size: 22px; font-weight: bold; color: white; margin-top: 5px; }
+    
+    /* NEW: TOPIC BOX STYLES */
+    .topic-box {
+        background: #0f172a;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        text-align: left;
+    }
+    .topic-header { font-size: 14px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+    .topic-list { font-size: 18px; color: #e2e8f0; line-height: 1.5; font-weight: 500; }
+
+    /* --- HEATMAP STYLES --- */
+    .heatmap-container {
+        margin-top: 15px;
+        padding: 15px;
+        background: var(--card-bg);
+        border-radius: 12px;
+        border: 1px solid #334155;
+    }
+    .heatmap-label { font-size: 13px; color: #94a3b8; margin-bottom: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+    .heatmap-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); background: #0f172a; }
+    .heatmap-segment { flex: 1; border-right: 1px solid rgba(0,0,0,0.2); transition: background 0.2s; }
+    .heatmap-segment:last-child { border-right: none; }
+    
+    /* Heatmap Colors */
+    .heatmap-segment.watched-normal { background: #10b981; } /* Green */
+    .heatmap-segment.watched-fast { background: #f59e0b; }   /* Orange */
+    .heatmap-segment.skipped { background: #eab308; }        /* Yellow */
+    .heatmap-segment.unwatched { background: rgba(255,255,255,0.05); }
+
+    .heatmap-legend { display: flex; gap: 20px; margin-top: 10px; font-size: 12px; color: #94a3b8; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-color { width: 12px; height: 12px; border-radius: 3px; }
+
+    /* --- NEW: FEEDBACK CARDS CSS --- */
+    .feedback-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* 2 Columns */
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .feedback-card {
+        background: #0f172a;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #334155;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #cbd5e1;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+    
+    .feedback-card h4 {
+        margin: 0 0 8px 0;
+        font-size: 15px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Color Coded Borders & Titles */
+    .feedback-card.performance { border-left: 4px solid #3b82f6; } /* Blue */
+    .feedback-card.performance h4 { color: #3b82f6; }
+
+    .feedback-card.behavior { border-left: 4px solid #f59e0b; } /* Orange */
+    .feedback-card.behavior h4 { color: #f59e0b; }
+
+    .feedback-card.advice { border-left: 4px solid #10b981; } /* Green */
+    .feedback-card.advice h4 { color: #10b981; }
+
+    .feedback-card.motivation { border-left: 4px solid #8b5cf6; } /* Purple */
+    .feedback-card.motivation h4 { color: #8b5cf6; }
+</style>
+</head>
+<body>
+
+    <header>
+        <h2>AETHER – Learning Module</h2>
+        <div><a href="/dashboard">← Back to Dashboard</a></div>
+    </header>
+
+    <div class="container">
+        
+        <div class="main-content">
+            
+            {% if page == "learn" %}
+                <div>
+                    <video id="lessonVideo" controls autoplay>
+                        <source src="{{ url_for('static', filename=filename) }}" type="video/mp4">
+                    </video>
+
+                    <div class="heatmap-container">
+                        <div class="heatmap-label">Engagement Heatmap</div>
+                        <div id="heatmap-bar" class="heatmap-bar"></div>
+                        <div class="heatmap-legend">
+                            <div class="legend-item"><div class="legend-color" style="background: #10b981;"></div><span>Focused (1x)</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div><span>Rushed (>1.5x)</span></div>
+                            <div class="legend-item"><div class="legend-color" style="background: #eab308;"></div><span>Skipped</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box-style" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="margin: 0 0 8px 0; font-size: 20px;">Lesson Status</h3>
+                        <p id="statusText" style="margin: 0; color: #94a3b8; font-size: 15px;">Watch the full video to unlock the assessment.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button id="notesBtn" class="action-btn" style="background: var(--purple);" onclick="downloadNotes()">
+                            📄 Download AI Notes
+                        </button>
+
+                        <button id="quizBtn" class="action-btn" disabled onclick="location.href='/quiz_page'">
+                            🔒 Locked
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if page == "quiz" %}
+                <div class="box-style">
+                    <h2 style="margin-top: 0; color: #3b82f6; font-size: 24px;">Adaptive Assessment</h2>
+                    <p style="color: #94a3b8; margin-bottom: 25px; font-size: 15px;">Questions are personalized based on your watch history.</p>
+                    <div id="quiz-container">Loading questions...</div>
+                </div>
+
+                <div id="ai-tutor-section" class="box-style chat-container hidden">
+                    <div style="border-bottom: 1px solid #334155; padding-bottom: 15px; margin-bottom: 15px;">
+                        <h3 style="margin: 0; font-size: 20px;">🤖 AI Tutor (Unlocked)</h3>
+                        <span style="font-size: 13px; color: #94a3b8;">Quiz complete. Ask me anything about the topic!</span>
+                    </div>
+                    <div class="chat-msgs" id="chatMsgs"></div>
+                    <div class="chat-input">
+                        <input id="chatInput" placeholder="Type a question..." onkeypress="if(event.key==='Enter') sendChat()">
+                        <button class="action-btn" style="width: auto; padding: 0 25px;" onclick="sendChat()">Send</button>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="sidebar">
+            <div class="camera-box">
+                <img src="{{ url_for('video_feed') }}" alt="Live Feed">
+            </div>
+            <div style="text-align: center; font-size: 13px; color: #64748b; margin-bottom: 15px; font-weight: 500;">
+                Real-time Engagement Tracking Active
+            </div>
+
+            <div id="transcript-section" class="transcript-box {% if page == 'quiz' %}hidden{% endif %}">
+                <h3 style="margin-top: 0; margin-bottom: 15px; color: #fff; font-size: 18px;">Video Transcript</h3>
+                <div id="transcript-content">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="feedbackModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h2 style="margin:0 0 20px 0; color:#3b82f6; font-size: 28px;">Session Report</h2>
+            
+            <div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="stat-item">
+                    <div class="stat-label">Quiz Score</div>
+                    <div class="stat-val" id="res-score">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Boredom</div>
+                    <div class="stat-val" id="res-boredom">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Speed</div>
+                    <div class="stat-val" id="res-speed">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Skips</div>
+                    <div class="stat-val" id="res-skip">-</div>
+                </div>
+            </div>
+            
+            <div id="adaptive-score-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 12px; margin: 20px 0; display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <div style="color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 600; margin-bottom: 5px;">Adaptive Learning Score</div>
+                        <div style="color: white; font-size: 32px; font-weight: bold;" id="adaptive-score-value">-</div>
+                    </div>
+                    <div style="flex: 1; margin-left: 20px;">
+                        <div style="color: rgba(255,255,255,0.9); font-size: 12px; line-height: 1.6;" id="adaptive-score-explanation">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                <div class="topic-box" style="border-left: 5px solid #f59e0b;">
+                    <div class="topic-header" style="color: #f59e0b;">⏩ Skipped Topics (Player)</div>
+                    <div class="topic-list" id="res-topics-skipped">None</div>
+                </div>
+                
+                <div class="topic-box" style="border-left: 5px solid #ef4444;">
+                    <div class="topic-header" style="color: #ef4444;">😴 Bored Topics (Camera)</div>
+                    <div class="topic-list" id="res-topics-bored">None</div>
+                </div>
+            </div>
+
+            <div style="background:#0f172a; padding:15px; border-radius:8px; border:1px solid #334155; margin-bottom:20px;">
+                <div class="stat-label" style="text-align:left; margin-bottom:10px;">ATTENTION TIMELINE</div>
+                <canvas id="focusChart" height="60"></canvas>
+            </div>
+
+            <button class="action-btn" style="width: 100%; font-size: 16px; padding: 15px;" onclick="openDetailedFeedback()">View Detailed Analysis &rarr;</button>
+        </div>
+    </div>
+
+    <div id="detailedModal" class="modal-overlay hidden">
+        <div class="modal-card" style="border-color: #8b5cf6; width: 900px;"> <h2 style="margin:0 0 15px 0; color:#8b5cf6;">AI Mentor Insight</h2>
+            
+            <div id="ai-detailed-msg" class="feedback-grid">
+                Loading your personalized feedback...
+            </div>
+            
+            <br>
+            <button class="action-btn" style="width: 100%; background: #22c55e; padding: 15px; font-size: 16px;" onclick="closeAllModals()">Finish & Access Tutor</button>
+        </div>
+    </div>
+
+<script>
+const statusText = document.getElementById("statusText");
+const quizBtn = document.getElementById("quizBtn");
+let chartInstance = null;
+
+// --- GLOBAL VARIABLES FOR POPUP FLOW ---
+let topicsSkipped = "None";
+let topicsBored = "None";
+let detailedFeedbackText = "";
+
+/* 1. VIDEO TRACKING LOGIC (Heatmap) */
+const video = document.getElementById("lessonVideo");
+if (video) {
+    let watchData = { duration: 0, events: [] };
+    let playbackSegments = []; 
+    let currentSegment = null;
+    let isPlaying = false;
+    let heatmapSegments = 100;
+    let lastTrackedTime = 0;
+    let lastPlaybackRate = 1;
+    let lastUpdateTime = Date.now();
+
+    function generateHeatmap() {
+        if (!video.duration) return;
+        const heatmapBar = document.getElementById("heatmap-bar");
+        if (!heatmapBar) return;
+        heatmapBar.innerHTML = "";
+        
+        const segmentDuration = video.duration / heatmapSegments;
+        const segmentData = new Array(heatmapSegments).fill(null).map(() => ({
+            watched: false, timeSpent: 0, watchedSpeed: 0, isSkipped: false
+        }));
+
+        playbackSegments.filter(s => s.watched).forEach(segment => {
+            const startIdx = Math.floor(segment.start / segmentDuration);
+            const endIdx = Math.min(Math.ceil(segment.end / segmentDuration), heatmapSegments - 1);
+            for (let i = startIdx; i <= endIdx && i < heatmapSegments; i++) {
+                const segStart = i * segmentDuration;
+                const segEnd = (i + 1) * segmentDuration;
+                const overlapStart = Math.max(segment.start, segStart);
+                const overlapEnd = Math.min(segment.end, segEnd);
+                const overlapDuration = Math.max(0, overlapEnd - overlapStart);
+                if (overlapDuration > 0) {
+                    segmentData[i].watched = true;
+                    segmentData[i].timeSpent += overlapDuration;
+                    if (segment.speed > segmentData[i].watchedSpeed) segmentData[i].watchedSpeed = segment.speed;
+                }
+            }
+        });
+
+        playbackSegments.filter(s => !s.watched).forEach(segment => {
+            const startIdx = Math.floor(segment.start / segmentDuration);
+            const endIdx = Math.min(Math.ceil(segment.end / segmentDuration), heatmapSegments - 1);
+            for (let i = startIdx; i <= endIdx && i < heatmapSegments; i++) {
+                if (!segmentData[i].watched) segmentData[i].isSkipped = true;
+            }
+        });
+
+        segmentData.forEach((seg, idx) => {
+            const div = document.createElement("div");
+            div.className = "heatmap-segment";
+            if (seg.watched && seg.timeSpent > (segmentDuration * 0.1)) {
+                if (seg.watchedSpeed > 1.5) div.classList.add("watched-fast"); 
+                else div.classList.add("watched-normal");
+            } else {
+                div.classList.add("skipped"); 
+            }
+            const sTime = (idx * segmentDuration).toFixed(0);
+            const eTime = ((idx + 1) * segmentDuration).toFixed(0);
+            div.title = `${sTime}s - ${eTime}s`;
+            heatmapBar.appendChild(div);
+        });
+    }
+
+    function trackPlaybackSegment(startTime, endTime, speed) {
+        if (endTime <= startTime) return;
+        playbackSegments.push({ start: startTime, end: endTime, speed: speed, watched: true });
+        generateHeatmap();
+    }
+    function markSkippedSegment(startTime, endTime) {
+        if (endTime <= startTime) return;
+        playbackSegments.push({ start: startTime, end: endTime, speed: 0, watched: false });
+        generateHeatmap();
+    }
+
+    video.onloadedmetadata = () => {
+        watchData.duration = video.duration;
+        lastTrackedTime = 0;
+        generateHeatmap();
+    };
+    
+    video.ontimeupdate = () => {
+        if(Math.floor(video.currentTime) % 5 === 0) {
+            watchData.events.push({ type: "timeupdate", time: video.currentTime });
+        }
+        const t = video.currentTime;
+        if (isPlaying) {
+            const currentSpeed = video.playbackRate;
+            const now = Date.now();
+            const timeElapsed = (now - lastUpdateTime) / 1000;
+            const expectedAdvancement = timeElapsed * currentSpeed;
+            const actualAdvancement = t - lastTrackedTime;
+            const skipThreshold = 2.0; 
+
+            if (actualAdvancement > expectedAdvancement + skipThreshold && lastTrackedTime > 0) {
+                markSkippedSegment(lastTrackedTime, t);
+                if (currentSegment) {
+                    currentSegment.end = lastTrackedTime;
+                    trackPlaybackSegment(currentSegment.start, currentSegment.end, lastPlaybackRate);
+                }
+                currentSegment = { start: t, end: t, speed: currentSpeed };
+                lastTrackedTime = t;
+            } else if (t > lastTrackedTime) {
+                if (currentSegment) currentSegment.end = t;
+                else currentSegment = { start: lastTrackedTime, end: t, speed: currentSpeed };
+                lastTrackedTime = t;
+            }
+            lastUpdateTime = now;
+            lastPlaybackRate = currentSpeed;
+        }
+    };
+    
+    video.addEventListener("play", () => {
+        isPlaying = true;
+        lastTrackedTime = video.currentTime;
+        lastUpdateTime = Date.now();
+        currentSegment = { start: video.currentTime, end: video.currentTime, speed: video.playbackRate };
+    });
+
+    video.addEventListener("pause", () => {
+        if (currentSegment && isPlaying) {
+            currentSegment.end = video.currentTime;
+            trackPlaybackSegment(currentSegment.start, currentSegment.end, currentSegment.speed);
+            currentSegment = null;
+        }
+        isPlaying = false;
+    });
+
+    video.addEventListener("seeked", () => {
+        const seekToTime = video.currentTime;
+        if (seekToTime - lastTrackedTime > 1) {
+            markSkippedSegment(lastTrackedTime, seekToTime);
+        }
+        lastTrackedTime = seekToTime;
+        if(isPlaying) currentSegment = { start: seekToTime, end: seekToTime, speed: video.playbackRate };
+    });
+
+    video.addEventListener("ratechange", () => {
+        watchData.events.push({ type: "speed", time: video.currentTime, rate: video.playbackRate });
+        if (currentSegment && isPlaying) {
+            currentSegment.end = video.currentTime;
+            trackPlaybackSegment(currentSegment.start, currentSegment.end, currentSegment.speed);
+            currentSegment = { start: video.currentTime, end: video.currentTime, speed: video.playbackRate };
+        }
+        lastPlaybackRate = video.playbackRate;
+    });
+    
+    video.onended = () => {
+        if (currentSegment && isPlaying) {
+            currentSegment.end = video.currentTime;
+            trackPlaybackSegment(currentSegment.start, currentSegment.end, currentSegment.speed);
+            currentSegment = null;
+        }
+        isPlaying = false;
+        generateHeatmap();
+
+        statusText.innerText = "Saving watch data...";
+        fetch("/save_watch_data", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(watchData)
+        }).then(res => res.json()).then(data => {
+            statusText.innerText = "Complete! Quiz unlocked.";
+            statusText.style.color = "#4ade80";
+            quizBtn.disabled = false;
+            quizBtn.innerText = "Start Quiz";
+            quizBtn.style.background = "#22c55e";
+        });
+    };
+}
+
+/* 2. TRANSCRIPT LOADING */
+fetch("/transcribe").then(res => res.json()).then(data => {
+    const box = document.getElementById("transcript-content");
+    box.innerHTML = "";
+    if(data.segments.length === 0) { box.innerHTML = "No transcript available."; return; }
+    
+    data.segments.forEach(seg => {
+        const div = document.createElement("div");
+        div.className = "t-item";
+        const min = Math.floor(seg.start / 60);
+        const sec = Math.floor(seg.start % 60);
+        div.innerHTML = `<span class="t-time">[${min}:${sec.toString().padStart(2, '0')}]</span> ${seg.text}`;
+        if(video) div.onclick = () => { video.currentTime = seg.start; video.play(); };
+        box.appendChild(div);
+    });
+}).catch(e => document.getElementById("transcript-content").innerText = "Transcript Unavailable.");
+
+/* 3. AI NOTES GENERATOR */
+function downloadNotes() {
+    const btn = document.getElementById("notesBtn");
+    const originalText = btn.innerText;
+    btn.innerText = "⏳ Generating...";
+    btn.disabled = true;
+
+    fetch("/download_notes")
+    .then(res => res.json())
+    .then(data => {
+        if(data.error) {
+            alert(data.error);
+            btn.innerText = "❌ Error";
+        } else {
+            const blob = new Blob([data.notes], { type: "text/plain" });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = data.filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            btn.innerText = "✅ Downloaded!";
+        }
+        setTimeout(() => { btn.innerText = originalText; btn.disabled = false; }, 3000);
+    })
+    .catch(err => {
+        btn.innerText = "❌ Failed";
+        setTimeout(() => { btn.innerText = originalText; btn.disabled = false; }, 2000);
+    });
+}
+
+/* 4. QUIZ LOGIC (UPDATED WITH TOPICS) */
+const quizContainer = document.getElementById("quiz-container");
+if (quizContainer) {
+    fetch("/generate_quiz").then(res => res.json()).then(data => {
+        quizContainer.innerHTML = "";
+        
+        // SAVE SEPARATE TOPICS
+        topicsSkipped = data.topics_skipped || "None";
+        topicsBored = data.topics_bored || "None";
+
+        let score = 0;
+        let answeredCount = 0;
+        const total = data.questions.length;
+
+        if (total === 0) { quizContainer.innerHTML = "<p>No questions generated.</p>"; return; }
+
+        data.questions.forEach((q, index) => {
+            const qDiv = document.createElement("div");
+            qDiv.style.marginBottom = "30px";
+            qDiv.style.borderBottom = "1px solid #334155";
+            qDiv.style.paddingBottom = "20px";
+            
+            const tagColor = q.color || "#3b82f6";
+            const tagText = q.type || "Review Question";
+            
+            qDiv.innerHTML = `
+                <div style="margin-bottom:12px;">
+                    <span style="background:${tagColor}; color:white; font-size:11px; padding:4px 10px; border-radius:12px; font-weight:bold;">${tagText}</span>
+                </div>
+                <div style="margin-bottom:15px; font-size:18px;"><b>${index + 1}. ${q.question}</b></div>
+            `;
+
+            q.options.forEach((opt, optIndex) => {
+                const btn = document.createElement("button");
+                btn.innerText = opt;
+                btn.style.cssText = "display:block; width:100%; text-align:left; padding:12px; margin-bottom:8px; background:#334155; border:none; border-radius:8px; color:white; cursor:pointer;";
+                
+                btn.onclick = () => {
+                    qDiv.querySelectorAll("button").forEach(b => b.disabled = true);
+                    answeredCount++;
+                    if (optIndex === q.correct_index) {
+                        btn.style.background = "#22c55e"; score++;
+                    } else {
+                        btn.style.background = "#ef4444";
+                        qDiv.querySelectorAll("button")[q.correct_index].style.background = "#22c55e";
+                    }
+                    if (answeredCount === total) finishQuiz(score, total);
+                };
+                qDiv.appendChild(btn);
+            });
+            quizContainer.appendChild(qDiv);
+        });
+    });
+}
+
+// 5. FINISH QUIZ -> OPEN FIRST MODAL
+function finishQuiz(score, total) {
+    document.getElementById("feedbackModal").classList.remove("hidden");
+    
+    // DISPLAY SEPARATE TOPICS
+    document.getElementById("res-topics-skipped").innerText = topicsSkipped;
+    document.getElementById("res-topics-bored").innerText = topicsBored;
+
+    fetch("/save_score", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ score, total })
+    })
+    .then(res => res.json())
+    .then(data => {
+        // STORE DETAILED FEEDBACK FOR SECOND MODAL
+        detailedFeedbackText = data.feedback;
+
+        document.getElementById("res-speed").innerText = data.is_speed ? "High (Fast)" : "Normal";
+        document.getElementById("res-skip").innerText = data.is_skip ? "Yes" : "No";
+
+        if(data.boredom_trend && data.boredom_trend.length > 0) {
+            const avg = data.boredom_trend.reduce((a,b)=>a+b, 0) / data.boredom_trend.length;
+            const pct = Math.round(avg * 100);
+            const el = document.getElementById("res-boredom");
+            el.innerText = `${pct}%`;
+            el.style.color = pct > 25 ? "#f87171" : "#4ade80";
+        }
+        renderChart(data.boredom_trend);
+        
+        // Display adaptive score if available
+        if(data.adaptive_score !== undefined) {
+            const adaptiveSection = document.getElementById("adaptive-score-section");
+            const adaptiveValue = document.getElementById("adaptive-score-value");
+            const adaptiveExplanation = document.getElementById("adaptive-score-explanation");
+            
+            adaptiveValue.innerText = `${data.adaptive_score.toFixed(1)}/100`;
+            adaptiveExplanation.innerText = data.adaptive_score_explanation || "Score calculated based on learning outcomes, engagement, and efficiency.";
+            adaptiveSection.style.display = "block";
+            
+            // If score was updated, notify dashboard for dynamic update
+            if(data.score_updated && data.video_name) {
+                const updateData = {
+                    videoName: data.video_name,
+                    score: data.adaptive_score,
+                    engagementLevel: data.engagement_level || "Average",
+                    explanation: data.adaptive_score_explanation || ""
+                };
+                
+                // Store in sessionStorage for dashboard to pick up
+                sessionStorage.setItem('adaptive_score_updated', JSON.stringify(updateData));
+                
+                // Trigger custom event for same-window updates
+                window.dispatchEvent(new CustomEvent('adaptiveScoreUpdated', { detail: updateData }));
+            }
+        }
+    });
+
+    document.getElementById("res-score").innerText = `${score} / ${total}`;
+}
+
+// 6. SWITCH TO SECOND MODAL
+function openDetailedFeedback() {
+    document.getElementById("feedbackModal").classList.add("hidden");
+    document.getElementById("detailedModal").classList.remove("hidden");
+    
+    // CRITICAL CHANGE: Use innerHTML to render the AI's HTML cards
+    document.getElementById("ai-detailed-msg").innerHTML = detailedFeedbackText;
+}
+
+// 7. CLOSE ALL AND UNLOCK TUTOR
+function closeAllModals() {
+    document.getElementById("detailedModal").classList.add("hidden");
+    document.getElementById("ai-tutor-section").classList.remove("hidden");
+    document.getElementById("transcript-section").classList.remove("hidden");
+    document.getElementById("ai-tutor-section").scrollIntoView({ behavior: 'smooth' });
+}
+
+/* CHART RENDERER */
+function renderChart(trendData) {
+    const ctx = document.getElementById('focusChart').getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+    if (!trendData || trendData.length === 0) trendData = [0];
+    const plotData = trendData.map(val => (1 - val) * 100);
+    const labels = plotData.map((_, i) => i);
+
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Attention Level',
+                data: plotData,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { display: false, min: -10, max: 110 },
+                x: { display: false }
+            }
+        }
+    });
+}
+
+/* CHATBOT */
+function sendChat() {
+    const input = document.getElementById("chatInput");
+    const msgs = document.getElementById("chatMsgs");
+    const text = input.value.trim();
+    if (!text) return;
+    
+    msgs.innerHTML += `<div style="text-align:right; margin:8px 0; color:#60a5fa;">You: ${text}</div>`;
+    input.value = "";
+    
+    fetch("/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text })
+    }).then(r => r.json()).then(d => {
+        msgs.innerHTML += `<div style="text-align:left; margin:8px 0; background:#334155; padding:12px; border-radius:8px; display:inline-block;">Bot: ${d.answer}</div>`;
+        msgs.scrollTop = msgs.scrollHeight;
+    });
+}
+</script>
+</body>
+</html>
